@@ -269,6 +269,50 @@ export function ChangePasswordForm() {
   );
 }
 
+export function BackupButton() {
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [pending, setPending] = useState(false);
+
+  async function download() {
+    setError("");
+    setSuccess("");
+    setPending(true);
+    try {
+      const res = await fetch("/api/backup");
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        setError(data.error ?? "La sauvegarde a échoué");
+        return;
+      }
+      const name = res.headers.get("Content-Disposition")?.match(/filename="(.+?)"/)?.[1] ?? "sauvegarde-crm.db";
+      const url = URL.createObjectURL(await res.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      setSuccess(`Sauvegarde téléchargée : ${name}`);
+    } catch {
+      setError("La sauvegarde a échoué. Vérifiez votre connexion et réessayez.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <div>
+      <button className="btn" type="button" disabled={pending} onClick={() => void download()}>
+        {pending ? "Préparation…" : "Télécharger une sauvegarde"}
+      </button>
+      {error ? <p className="error">{error}</p> : null}
+      {success ? <p className="success">{success}</p> : null}
+    </div>
+  );
+}
+
 export function RevokeButton({ id, name }: { id: string; name: string }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);

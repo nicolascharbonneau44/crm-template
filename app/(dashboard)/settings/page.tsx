@@ -10,7 +10,7 @@ import type { PersonCategory, PersonState } from "@prisma/client";
 import { getSessionUser } from "@/lib/auth";
 import { isMailConfigured, mailSender } from "@/lib/mailer";
 import { ImportWizard } from "./import-wizard";
-import { ChangePasswordForm, ClaudeConnect, RevokeButton, UsersManager } from "./settings-client";
+import { BackupButton, ChangePasswordForm, ClaudeConnect, RevokeButton, UsersManager } from "./settings-client";
 import { WebhookEndpoints } from "./webhook-endpoints";
 import { listUsers, userDisplayName } from "@/lib/users";
 
@@ -27,6 +27,7 @@ const TABS = [
   { id: "import", label: "Import & enrichissement" },
   { id: "integrations", label: "Intégrations" },
   { id: "utilisateurs", label: "Utilisateurs" },
+  { id: "sauvegarde", label: "Sauvegarde" },
   { id: "compte", label: "Mon compte" },
 ] as const;
 
@@ -58,6 +59,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
         <AccountSettings />
       ) : tab === "utilisateurs" ? (
         <UsersSettings />
+      ) : tab === "sauvegarde" ? (
+        <BackupSettings />
       ) : (
         <McpSettings />
       )}
@@ -160,6 +163,23 @@ async function UsersSettings() {
         fiche ou en sélectionnant plusieurs lignes.
       </p>
       <UsersManager users={users} currentUserId={me?.id ?? ""} />
+    </section>
+  );
+}
+
+function BackupSettings() {
+  return (
+    <section className="settings-section">
+      <h2>Sauvegarde du CRM</h2>
+      <p>
+        Télécharge une copie complète du CRM : contacts, entreprises, actions, historique, utilisateurs et réglages.
+        Pensez à le faire régulièrement, par exemple une fois par semaine.
+      </p>
+      <BackupButton />
+      <p className="muted" style={{ fontSize: 13, margin: "12px 0 0" }}>
+        Ce fichier contient des données personnelles et des informations de connexion : gardez-le en lieu sûr et ne
+        l’envoyez pas par email. Il sert à restaurer le CRM en cas de problème, il ne s’ouvre pas dans Excel.
+      </p>
     </section>
   );
 }

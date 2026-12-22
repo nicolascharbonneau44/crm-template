@@ -177,6 +177,11 @@ configuré, sinon à copier) pour choisir son mot de passe.
 Les doublons sont évités : contacts reconnus par email, LinkedIn ou nom + entreprise ; entreprises par SIRET ou nom.
 Chaque contact est rattaché à son entreprise (créée si besoin), avec les règles habituelles de catégorie / état.
 
+### 5.2 Sauvegarder
+
+**Paramètres → Sauvegarde → Télécharger une sauvegarde** : une copie complète de la base (fichier `.db`, format SQLite).
+À faire régulièrement et à garder en lieu sûr : le fichier contient des données personnelles et des informations de connexion.
+
 ---
 
 ## 6. Travailler avec Cursor (recommandé pour modifier le CRM)
